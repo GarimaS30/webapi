@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub Repositories Viewer</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 300px;
+      text-align: center;
+    }
+
+    input[type="text"] {
+      width: 90%;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    li a {
+      text-decoration: none;
+      color: #0366d6;
+    }
+
+    li a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <form id="githubForm">
+      <input type="text" id="username" placeholder="Github username..." required />
+      <br>
+      <button type="submit">Get Repos</button>
+    </form>
+
+    <ul id="repoList"></ul>
+  </div>
+
+  <script>
+    document.getElementById("githubForm").addEventListener("submit", function(e) {
+      e.preventDefault(); // User Story 5
+
+      const username = document.getElementById("username").value;
+      const url = `https://api.github.com/users/${username}/repos`; // User Story 6
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          const repos = JSON.parse(xhr.responseText); // User Story 7
+          const repoList = document.getElementById("repoList");
+          repoList.innerHTML = "";
+
+          if (repos.length === 0) {
+            repoList.innerHTML = "<li>No repositories found.</li>";
+            return;
+          }
+
+          repos.forEach(repo => {
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            a.href = repo.html_url; // User Story 8
+            a.target = "_blank";
+            a.textContent = repo.name;
+            li.appendChild(a);
+            repoList.appendChild(li);
+          });
+        } else {
+          document.getElementById("repoList").innerHTML = "<li>User not found or error occurred.</li>";
+        }
+      };
+      xhr.send();
+    });
+  </script>
+</body>
+</html>
